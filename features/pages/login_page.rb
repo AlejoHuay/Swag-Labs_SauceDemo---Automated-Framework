@@ -6,6 +6,7 @@ class LoginPage < BasePage
     USERNAME_FIELD = '[data-test="username"]'
     PASSWORD_FIELD = '[data-test="password"]'
     LOGIN_BUTTON = '[data-test="login-button"]'
+    ERROR_MESSAGE = '[data-test="error"]'
 
     def open
         visit('/')
@@ -15,5 +16,9 @@ class LoginPage < BasePage
         find(:css, USERNAME_FIELD).set(username)
         find(:css, PASSWORD_FIELD).set(password)
         find(:css, LOGIN_BUTTON).click
+    end
+
+    def error_message
+        find(:css, ERROR_MESSAGE)
     end
 end
