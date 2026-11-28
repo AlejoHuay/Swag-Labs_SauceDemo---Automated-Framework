@@ -14,3 +14,15 @@ end
 Then('every product should show a name, a price and an {string} button') do |label|
   expect(inventory_page.every_product_complete?(label)).to be true
 end
+
+When('I click the {string} button of the {string}') do |label, product|
+  inventory_page.click_product_button(label, product)
+end
+
+Then('the {string} button of the {string} should be visible') do |label, product|
+  expect(inventory_page.product_button_displayed?(label, product)).to be true
+end
+
+Then('I should see the cart badge with the number {int}') do |count|
+  expect(inventory_page.cart_badge_shows?(count)).to be true
+end

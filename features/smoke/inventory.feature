@@ -10,3 +10,9 @@ Feature: Product catalog and shopping cart
   Scenario: The catalog shows the product list
     Then I should see the product list
     And every product should show a name, a price and an "Add to cart" button
+
+  @smoke @cart
+  Scenario: Adding a product shows the cart badge
+    When I click the "Add to cart" button of the "Sauce Labs Backpack"
+    Then the "Remove" button of the "Sauce Labs Backpack" should be visible
+    And I should see the cart badge with the number 1  

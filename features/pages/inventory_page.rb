@@ -7,6 +7,7 @@ class InventoryPage < BasePage
   PRODUCT       = '[data-test="inventory-list"] [data-test="inventory-item"]'
   PRODUCT_NAME  = '[data-test="inventory-item-name"]'
   PRODUCT_PRICE = '[data-test="inventory-item-price"]'
+  CART_BADGE    = '[data-test="shopping-cart-badge"]'
 
   def product_list_displayed?
     has_css?(PRODUCT_LIST) && has_css?(PRODUCT, minimum: 1)
@@ -20,5 +21,24 @@ class InventoryPage < BasePage
         product.has_css?(PRODUCT_PRICE) &&
         product.has_css?('button', exact_text: button_label)
     end
+  end
+
+  def click_product_button(label, product_name)
+    find(:css, product_button(label, product_name)).click
+  end
+
+  def product_button_displayed?(label, product_name)
+    has_css?(product_button(label, product_name))
+  end
+
+  def cart_badge_shows?(count)
+    has_css?(CART_BADGE, text: count.to_s, exact_text: true)
+  end
+
+  private
+
+  def product_button(label, product_name)
+    test_id = "#{label}-#{product_name}".gsub(/\s+/, '-').downcase
+    "[data-test=\"#{test_id}\"]"
   end
 end
