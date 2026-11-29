@@ -16,3 +16,10 @@ Feature: Product catalog and shopping cart
     When I click the "Add to cart" button of the "Sauce Labs Backpack"
     Then the "Remove" button of the "Sauce Labs Backpack" should be visible
     And I should see the cart badge with the number 1  
+
+  @smoke @cart
+  Scenario: The cart page lists the added product
+    When I click the "Add to cart" button of the "Sauce Labs Backpack"
+    And I click the shopping cart link
+    Then I should be on the cart page
+    And I should see "Sauce Labs Backpack" in the cart list  

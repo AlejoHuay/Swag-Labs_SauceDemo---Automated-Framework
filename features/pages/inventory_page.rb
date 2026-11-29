@@ -8,6 +8,7 @@ class InventoryPage < BasePage
   PRODUCT_NAME  = '[data-test="inventory-item-name"]'
   PRODUCT_PRICE = '[data-test="inventory-item-price"]'
   CART_BADGE    = '[data-test="shopping-cart-badge"]'
+  CART_LINK     = '[data-test="shopping-cart-link"]'
 
   def product_list_displayed?
     has_css?(PRODUCT_LIST) && has_css?(PRODUCT, minimum: 1)
@@ -33,6 +34,10 @@ class InventoryPage < BasePage
 
   def cart_badge_shows?(count)
     has_css?(CART_BADGE, text: count.to_s, exact_text: true)
+  end
+
+  def open_cart
+    find(:css, CART_LINK).click
   end
 
   private
