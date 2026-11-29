@@ -31,6 +31,10 @@ Then('I should see the cart badge with the number {int}') do |count|
   expect(inventory_page.cart_badge_shows?(count)).to be true
 end
 
+Then('I should not see the cart badge') do
+  expect(inventory_page.cart_badge_hidden?).to be true
+end
+
 # para Cart page
 
 When('I click the shopping cart link') do

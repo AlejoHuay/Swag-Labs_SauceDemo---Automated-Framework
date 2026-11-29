@@ -36,6 +36,10 @@ class InventoryPage < BasePage
     has_css?(CART_BADGE, text: count.to_s, exact_text: true)
   end
 
+  def cart_badge_hidden?
+    has_no_css?(CART_BADGE)
+  end
+
   def open_cart
     find(:css, CART_LINK).click
   end
