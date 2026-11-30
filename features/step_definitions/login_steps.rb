@@ -48,3 +48,27 @@ Then ('I should be informed that my credentials are invalid') do
     exact: true
   )
 end
+
+When('I attempt to sign in without a {string}') do |missing_field|
+  case missing_field
+  when 'username'
+    @login_page.sign_in(
+      username: '',
+      password: ENV.fetch('TEST_PASSWORD')
+    )
+  when 'password'
+    @login_page.sign_in(
+      username: ENV.fetch('TEST_USERNAME'),
+      password: ''
+    )
+  else
+    raise ArgumentError, "Unsupported required field: #{missing_field}"
+  end
+end
+
+Then('I should see the login validation message {string}') do |message|
+  expect(@login_page.error_message).to have_text(
+    message,
+    exact: true
+  )
+end
