@@ -8,6 +8,7 @@ class CheckoutInformationPage < BasePage
   LAST_NAME_FIELD = '[data-test="lastName"]'
   POSTAL_CODE_FIELD = '[data-test="postalCode"]'
   CONTINUE_BUTTON = '[data-test="continue"]'
+  ERROR_MESSAGE = '[data-test="error"]'
 
   def displayed?
     has_current_path?(PATH) &&
@@ -24,5 +25,9 @@ class CheckoutInformationPage < BasePage
 
   def continue_to_overview
     find(:css, CONTINUE_BUTTON).click
+  end
+
+  def error_message_displayed?(expected_message)
+    has_css?(ERROR_MESSAGE, exact_text: expected_message)
   end
 end

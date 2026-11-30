@@ -45,3 +45,25 @@ end
 When('I proceed to checkout') do
   cart_page.proceed_to_checkout
 end
+
+When('I provide checkout information with {string}, {string} and {string}') do |first_name, last_name, postal_code|
+  @checkout_information_page = CheckoutInformationPage.new
+
+  expect(@checkout_information_page.displayed?).to be true
+
+  @checkout_information_page.provide_information(
+    first_name: first_name,
+    last_name: last_name,
+    postal_code: postal_code
+  )
+
+  @checkout_information_page.continue_to_overview
+end
+
+Then('I should remain on the checkout information page') do
+  expect(@checkout_information_page.displayed?).to be true
+end
+
+Then('I should be informed that {string}') do |error_message|
+  expect(@checkout_information_page.error_message_displayed?(error_message)).to be true
+end
