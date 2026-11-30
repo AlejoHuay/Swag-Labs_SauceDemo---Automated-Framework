@@ -53,3 +53,11 @@ Feature: Product catalog and shopping cart
     And I click the "Remove" button of the "Sauce Labs Backpack"
     Then I should not see "Sauce Labs Backpack" in the cart list
     And I should not see the cart badge 
+
+  @cart
+  Scenario: Continue Shopping returns to the catalog keeping the cart
+    When I click the "Add to cart" button of the "Sauce Labs Backpack"
+    And I click the shopping cart link
+    And I click the "Continue Shopping" button on the cart page
+    Then I should see the product catalog
+    And I should see the cart badge with the number 1

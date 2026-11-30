@@ -52,3 +52,7 @@ end
 Then('I should not see {string} in the cart list') do |product|
   expect(cart_page.lacks_product?(product)).to be true
 end
+
+When('I click the "Continue Shopping" button on the cart page') do
+  cart_page.continue_shopping
+end
