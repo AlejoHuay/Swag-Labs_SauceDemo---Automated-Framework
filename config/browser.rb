@@ -53,6 +53,11 @@ module Framework
                                           cached_binary('chrome', 'chrome.exe')])
       result = Selenium::WebDriver::Chrome::Options.new
       result.binary = binary
+
+      # Prevent password manager prompts in automated test sessions.
+      result.add_preference('credentials_enable_service', false)
+      result.add_preference('profile.password_manager_enabled', false)
+      result.add_preference('profile.password_manager_leak_detection', false)
       result.add_argument('--headless=new') if settings.headless
       result
     end
