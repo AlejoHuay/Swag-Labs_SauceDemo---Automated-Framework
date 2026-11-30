@@ -57,6 +57,41 @@ Los escenarios están escritos en inglés con estilo declarativo. Las interaccio
 
 Este escenario cubre una combinación concreta de credenciales inválidas. No representa todas las combinaciones posibles ni las validaciones de campos vacíos.
 
+### 4. Rechazo de acceso directo sin autenticación
+
+**Etiquetas:** `@smoke @unauthenticated_access`
+
+**Precondición:** el visitante dispone de una sesión nueva, se encuentra en la página de login y no ha iniciado sesión.
+
+**Acción:** intenta acceder directamente al inventario mediante la ruta `/inventory.html`.
+
+**Resultados esperados:**
+
+- La aplicación redirige a la ruta `/` y muestra el formulario de login.
+- Se muestra el mensaje que informa que es necesario iniciar sesión para acceder al inventario.
+- No se muestra la lista de productos.
+
+**Justificación de smoke:** comprueba que acceder directamente a la URL del inventario no permita omitir el requisito de autenticación.
+
+Este escenario cubre el acceso al inventario desde una sesión no autenticada. No verifica todas las rutas protegidas, el acceso después de cerrar sesión ni la seguridad integral de la aplicación.
+
+### 5. Validación de campos obligatorios del login
+**Etiquetas:** `@regression @login_required_fields`
+
+**Precondición:** el usuario se encuentra en la página de login y deja vacío únicamente uno de los campos obligatorios, manteniendo el otro informado.
+
+**Acción:** intenta iniciar sesión.
+
+**Resultados esperados:**
+
+- Si el usuario está vacío, se muestra el mensaje de usuario obligatorio.
+- Si la contraseña está vacía, se muestra el mensaje de contraseña obligatoria.
+- En ambos casos, la aplicación permanece en la ruta `/`, correspondiente al login.
+
+**Justificación de regresión:** amplía la cobertura de validación del formulario sin incrementar la suite smoke. Se comprueban dos condiciones mediante la parametrización nativa de Cucumber.
+
+Este Scenario Outline genera dos casos independientes. No cubre ambos campos vacíos simultáneamente, valores compuestos únicamente por espacios ni todas las combinaciones de credenciales inválidas.
+
 ## Datos de prueba
 
 Las credenciales se proporcionan mediante variables de entorno en la misma terminal desde la que se ejecuta Cucumber.
