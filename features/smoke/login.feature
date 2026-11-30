@@ -19,3 +19,15 @@ Feature: User authentication
     When I sign in as a standard user with an incorrect password
     Then I should be informed that my credentials are invalid
     And I should remain on the login page
+
+    @regression @login_required_fields
+    Scenario Outline: Sign-in requires a <missing_field>
+        Given I am on the login page
+        When I attempt to sign in without a "<missing_field>"
+        Then I should see the login validation message "<message>"
+        And I should remain on the login page
+
+        Examples:
+        | missing_field | message                           |
+        | username      | Epic sadface: Username is required |
+        | password      | Epic sadface: Password is required |
