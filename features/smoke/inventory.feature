@@ -44,4 +44,12 @@ Feature: Product catalog and shopping cart
       | Sauce Labs Bolt T-Shirt           |
       | Sauce Labs Fleece Jacket          |
       | Sauce Labs Onesie                 |
-      | Test.allTheThings() T-Shirt (Red) | 
+      | Test.allTheThings() T-Shirt (Red) |
+
+  @cart
+  Scenario: Removing a product from the cart page empties the cart
+    When I click the "Add to cart" button of the "Sauce Labs Backpack"
+    And I click the shopping cart link
+    And I click the "Remove" button of the "Sauce Labs Backpack"
+    Then I should not see "Sauce Labs Backpack" in the cart list
+    And I should not see the cart badge 

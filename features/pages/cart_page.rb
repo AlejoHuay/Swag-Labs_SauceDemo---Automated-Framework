@@ -14,4 +14,8 @@ class CartPage < BasePage
   def lists_product?(product_name)
     has_css?(CART_ITEM_NAME, text: product_name, exact_text: true)
   end
+
+  def lacks_product?(product_name)
+    has_no_css?(CART_ITEM_NAME, text: product_name, exact_text: true)
+  end
 end

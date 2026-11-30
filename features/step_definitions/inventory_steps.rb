@@ -48,3 +48,7 @@ end
 Then('I should see {string} in the cart list') do |product|
   expect(cart_page.lists_product?(product)).to be true
 end
+
+Then('I should not see {string} in the cart list') do |product|
+  expect(cart_page.lacks_product?(product)).to be true
+end
