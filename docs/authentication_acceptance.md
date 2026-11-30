@@ -57,6 +57,24 @@ Los escenarios están escritos en inglés con estilo declarativo. Las interaccio
 
 Este escenario cubre una combinación concreta de credenciales inválidas. No representa todas las combinaciones posibles ni las validaciones de campos vacíos.
 
+### 4. Rechazo de acceso directo sin autenticación
+
+**Etiquetas:** `@smoke @unauthenticated_access`
+
+**Precondición:** el visitante dispone de una sesión nueva, se encuentra en la página de login y no ha iniciado sesión.
+
+**Acción:** intenta acceder directamente al inventario mediante la ruta `/inventory.html`.
+
+**Resultados esperados:**
+
+- La aplicación redirige a la ruta `/` y muestra el formulario de login.
+- Se muestra el mensaje que informa que es necesario iniciar sesión para acceder al inventario.
+- No se muestra la lista de productos.
+
+**Justificación de smoke:** comprueba que acceder directamente a la URL del inventario no permita omitir el requisito de autenticación.
+
+Este escenario cubre el acceso al inventario desde una sesión no autenticada. No verifica todas las rutas protegidas, el acceso después de cerrar sesión ni la seguridad integral de la aplicación.
+
 ## Datos de prueba
 
 Las credenciales se proporcionan mediante variables de entorno en la misma terminal desde la que se ejecuta Cucumber.

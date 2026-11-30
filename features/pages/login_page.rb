@@ -21,4 +21,11 @@ class LoginPage < BasePage
     def error_message
         find(:css, ERROR_MESSAGE)
     end
+
+    def displayed?
+      has_current_path?('/') &&
+        has_css?(USERNAME_FIELD) &&
+        has_css?(PASSWORD_FIELD) &&
+        has_css?(LOGIN_BUTTON)
+    end
 end

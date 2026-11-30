@@ -44,6 +44,14 @@ class InventoryPage < BasePage
     find(:css, CART_LINK).click
   end
 
+  def open_directly
+    visit('/inventory.html')
+  end
+
+  def product_list_hidden?
+    has_no_css?(PRODUCT_LIST)
+  end
+
   private
 
   def product_button(label, product_name)
