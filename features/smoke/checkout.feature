@@ -21,7 +21,7 @@ Feature: Checkout
     When I proceed to checkout
     And I provide checkout information with "<first_name>", "<last_name>" and "<postal_code>"
     Then I should remain on the checkout information page
-    And I should be informed that "<error_message>"
+    And I should see the checkout error "<error_message>"
 
     Examples:
       | first_name | last_name | postal_code | error_message                  |
