@@ -15,5 +15,5 @@ Feature: User logout
     And I sign out
     When I attempt to access the product catalog
     Then I should be on the login page
-    And I should be informed that authentication is required
+    And I should be asked to sign in
     And the product catalog should not be available
