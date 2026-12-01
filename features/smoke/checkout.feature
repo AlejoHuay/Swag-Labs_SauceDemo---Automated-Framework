@@ -9,10 +9,17 @@ Feature: Checkout
     And I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
+    And I confirm my purchase
+    Then I should see the order confirmation message "Thank you for your order!"
+
+  @checkout_review
+  Scenario: Shopper reviews the selected product before confirming the purchase
+    Given I am logged in as a standard user
+    And I have "Sauce Labs Backpack" in my shopping cart
+    When I proceed to checkout
+    And I provide valid checkout information
     Then I should be able to review my order
     And my order should include "Sauce Labs Backpack"
-    When I confirm my purchase
-    Then my purchase should be completed successfully
 
   @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information

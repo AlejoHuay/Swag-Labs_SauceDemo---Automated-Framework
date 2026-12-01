@@ -54,15 +54,13 @@ No constituye una auditoría integral de seguridad.
 
 **Precondición:** el usuario estándar ha iniciado sesión y tiene Sauce Labs Backpack en su carrito.
 
-**Acción:** inicia Checkout, proporciona información válida, revisa su pedido y confirma la compra.
+**Acción:** inicia Checkout, proporciona información válida y confirma la compra.
 
 **Resultados esperados:**
 
-- Se muestra la página de información de Checkout.
-- Se permite continuar a la página de resumen del pedido.
-- El resumen contiene el producto seleccionado.
-- Se muestra la página Checkout: Complete!
-- Se muestra el mensaje Thank you for your order!
+- La aplicación se encuentra en `/checkout-complete.html`.
+- Se muestra el título `Checkout: Complete!`.
+- Se muestra el mensaje exacto `Thank you for your order!`.
 
 **Justificación de smoke:** completar una compra representa uno de los flujos principales de SauceDemo. Un fallo impediría completar el objetivo principal del comprador.
 
@@ -90,6 +88,20 @@ No constituye una auditoría integral de seguridad.
 Este Scenario Outline genera tres casos de prueba independientes.
 
 No cubre todas las combinaciones de datos inválidos, múltiples campos vacíos ni formatos postales específicos.
+
+### 5. Revisión del pedido antes de confirmar
+
+**Etiquetas:** `@checkout_review`
+
+**Precondición:** el usuario estándar ha iniciado sesión y tiene Sauce Labs Backpack en su carrito.
+
+**Acción:** inicia Checkout y proporciona información válida.
+
+**Resultados esperados:** se muestra el resumen `Checkout: Overview` y este contiene el producto seleccionado.
+
+**Justificación de prueba complementaria:** conserva la comprobación del resumen del pedido en un escenario independiente, sin ampliar la suite smoke.
+
+Ambos escenarios siguen un único flujo Given → When → Then. El escenario smoke confirma la compra antes de comprobar su resultado final; el complementario termina en la revisión del pedido.
 
 ## Datos de prueba
 
@@ -145,7 +157,7 @@ bundle exec cucumber -p default --tags '@logout_success or @logout_protected_acc
 ### Ejecutar Checkout
 
 ```powershell
-bundle exec cucumber -p default --tags '@checkout_success or @checkout_required_information'
+bundle exec cucumber -p default --tags '@checkout_success or @checkout_review or @checkout_required_information'
 ```
 
 ### Ejecutar nuestros casos Smoke
@@ -168,7 +180,25 @@ bundle exec cucumber -p smoke
 
 ## Resultados y evidencias
 
+### Corrección de la estructura BDD — 1 de diciembre de 2026
+
+Se separó la revisión del pedido de la confirmación final para mantener un único ciclo Given → When → Then por escenario. El Then del smoke expresa el mensaje observable `Thank you for your order!`; el Page Object también comprueba la ruta y el título de la pantalla de confirmación.
+
+El paso de confirmación crea su propio CheckoutOverviewPage y ya no depende de que un Then anterior lo haya inicializado.
+
+Validación realizada con Chrome headless y componentes locales, sin instalar ni descargar dependencias:
+
+- Sintaxis de los dos archivos Ruby modificados: correcta.
+- Dry-run de checkout: 5 escenarios y 30 pasos reconocidos, sin pasos indefinidos.
+- Ejecución real de checkout: **5 escenarios y 30 pasos aprobados**, código 0; duración 13,653 segundos.
+- Reporte de esta selección: `reports/default.html`. Esta ejecución reemplazó el contenido anterior de ese reporte.
+- No se volvió a ejecutar la suite completa en esta revisión.
+
+### Evidencia histórica de la integración inicial
+
 Fecha de validación: 30 de noviembre de 2026.
+
+Los resultados siguientes son históricos, anteriores a la separación de la revisión del pedido del 1 de diciembre de 2026. La nueva estructura añade un caso complementario: el total definido pasa de 24 a 25 casos, manteniendo 9 smoke. No debe interpretarse la tabla histórica como validación de esta modificación.
 
 | Escenario | Casos aprobados | Clasificación |
 | --- | --- | --- |

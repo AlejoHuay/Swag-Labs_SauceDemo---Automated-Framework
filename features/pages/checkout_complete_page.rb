@@ -7,9 +7,9 @@ class CheckoutCompletePage < BasePage
   TITLE = '[data-test="title"]'
   COMPLETE_HEADER = '[data-test="complete-header"]'
 
-  def purchase_completed?
+  def confirmation_displayed?(message)
     has_current_path?(PATH) &&
       has_css?(TITLE, exact_text: 'Checkout: Complete!') &&
-      has_css?(COMPLETE_HEADER, exact_text: 'Thank you for your order!')
+      has_css?(COMPLETE_HEADER, exact_text: message)
   end
 end

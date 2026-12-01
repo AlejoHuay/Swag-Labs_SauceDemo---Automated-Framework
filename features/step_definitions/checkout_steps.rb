@@ -37,13 +37,14 @@ Then('my order should include {string}') do |product_name|
 end
 
 When('I confirm my purchase') do
+  @checkout_overview_page = CheckoutOverviewPage.new
   @checkout_overview_page.confirm_purchase
 end
 
-Then('my purchase should be completed successfully') do
+Then('I should see the order confirmation message {string}') do |message|
   @checkout_complete_page = CheckoutCompletePage.new
 
-  expect(@checkout_complete_page.purchase_completed?).to be true
+  expect(@checkout_complete_page.confirmation_displayed?(message)).to be true
 end
 
 Given('I have {string} in my shopping cart') do |product_name|
