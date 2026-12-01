@@ -26,13 +26,13 @@ When('I provide valid checkout information') do
   )
 end
 
-Then('I should be able to review my order') do
+Then('I should see the order summary') do
   @checkout_overview_page = CheckoutOverviewPage.new
 
   expect(@checkout_overview_page.displayed?).to be true
 end
 
-Then('my order should include {string}') do |product_name|
+Then('the order summary should include {string}') do |product_name|
   expect(@checkout_overview_page.includes_product?(product_name)).to be true
 end
 

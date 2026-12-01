@@ -18,8 +18,8 @@ Feature: Checkout
     And I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
-    Then I should be able to review my order
-    And my order should include "Sauce Labs Backpack"
+    Then I should see the order summary
+    And the order summary should include "Sauce Labs Backpack"
 
   @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information
