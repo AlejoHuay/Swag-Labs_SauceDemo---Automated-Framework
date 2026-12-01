@@ -9,16 +9,16 @@ Feature: User authentication
     @smoke @login_locked_out
     Scenario: Locked-out user cannot sign in
         Given I am on the login page
-        When I sign in with valid credentials for a locked-out user
-        Then I should be informed that my account is locked
+        When I attempt to sign in with valid credentials for a locked-out user
+        Then I should see the login validation message "Epic sadface: Sorry, this user has been locked out."
         And I should remain on the login page
 
     @smoke @login_invalid_credentials
     Scenario: Standard user cannot sign in with an incorrect password
-    Given I am on the login page
-    When I sign in as a standard user with an incorrect password
-    Then I should be informed that my credentials are invalid
-    And I should remain on the login page
+        Given I am on the login page
+        When I attempt to sign in as a standard user with an incorrect password
+        Then I should see the login validation message "Epic sadface: Username and password do not match any user in this service"
+        And I should remain on the login page
 
     @regression @login_required_fields
     Scenario Outline: Sign-in requires a <missing_field>
