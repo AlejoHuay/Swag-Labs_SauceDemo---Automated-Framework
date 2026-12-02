@@ -35,3 +35,11 @@ Feature: Checkout
       |            | Perez     | 12345       | Error: First Name is required  |
       | Juan       |           | 12345       | Error: Last Name is required   |
       | Juan       | Perez     |             | Error: Postal Code is required |
+
+  @regression @checkout_information_cancel
+  Scenario: Cancelling checkout information preserves the shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    And I proceed to checkout
+    When I cancel checkout information
+    Then I should be on the cart page
+    And I should see "Sauce Labs Backpack" in the cart list

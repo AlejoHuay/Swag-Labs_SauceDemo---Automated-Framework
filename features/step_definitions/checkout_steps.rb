@@ -75,3 +75,8 @@ end
 Then('I should see the checkout error {string}') do |error_message|
   expect(@checkout_information_page.error_message_displayed?(error_message)).to be true
 end
+
+When('I cancel checkout information') do
+  checkout_information_page = CheckoutInformationPage.new
+  checkout_information_page.cancel_checkout
+end

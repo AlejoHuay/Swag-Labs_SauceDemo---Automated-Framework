@@ -8,6 +8,7 @@ class CheckoutInformationPage < BasePage
   LAST_NAME_FIELD = '[data-test="lastName"]'
   POSTAL_CODE_FIELD = '[data-test="postalCode"]'
   CONTINUE_BUTTON = '[data-test="continue"]'
+  CANCEL_BUTTON = '[data-test="cancel"]'
   ERROR_MESSAGE = '[data-test="error"]'
 
   def displayed?
@@ -25,6 +26,10 @@ class CheckoutInformationPage < BasePage
 
   def continue_to_overview
     find(:css, CONTINUE_BUTTON).click
+  end
+
+  def cancel_checkout
+    find(:css, CANCEL_BUTTON).click
   end
 
   def error_message_displayed?(expected_message)
