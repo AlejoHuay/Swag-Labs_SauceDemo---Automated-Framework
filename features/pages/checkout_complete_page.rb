@@ -6,6 +6,11 @@ class CheckoutCompletePage < BasePage
   PATH = '/checkout-complete.html'
   TITLE = '[data-test="title"]'
   COMPLETE_HEADER = '[data-test="complete-header"]'
+  BACK_HOME_BUTTON = '[data-test="back-to-products"]'
+
+  def return_to_catalog
+    find(:css, BACK_HOME_BUTTON).click
+  end
 
   def confirmation_displayed?(message)
     has_current_path?(PATH) &&

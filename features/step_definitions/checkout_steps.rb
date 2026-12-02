@@ -33,7 +33,8 @@ Then('I should see the order summary') do
 end
 
 Then('the order summary should include {string}') do |product_name|
-  expect(@checkout_overview_page.includes_product?(product_name)).to be true
+  checkout_overview_page = CheckoutOverviewPage.new
+  expect(checkout_overview_page.includes_product?(product_name)).to be true
 end
 
 When('I confirm my purchase') do
@@ -73,4 +74,29 @@ end
 
 Then('I should see the checkout error {string}') do |error_message|
   expect(@checkout_information_page.error_message_displayed?(error_message)).to be true
+end
+
+When('I cancel checkout information') do
+  checkout_information_page = CheckoutInformationPage.new
+  checkout_information_page.cancel_checkout
+end
+
+When('I cancel the order summary') do
+  checkout_overview_page = CheckoutOverviewPage.new
+  checkout_overview_page.cancel_checkout
+end
+
+Then('the order summary should include these products:') do |table|
+  checkout_overview_page = CheckoutOverviewPage.new
+
+  table.hashes.each do |row|
+    product_name = row.fetch('product')
+
+    expect(checkout_overview_page.includes_product?(product_name)).to be true
+  end
+end
+
+When('I return to the catalog after purchase') do
+  checkout_complete_page = CheckoutCompletePage.new
+  checkout_complete_page.return_to_catalog
 end

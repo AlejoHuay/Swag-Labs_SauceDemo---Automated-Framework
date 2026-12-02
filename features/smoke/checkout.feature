@@ -3,28 +3,28 @@ Feature: Checkout
   I want to complete my purchase
   so that I can receive the products I ordered
 
+  Background:
+    Given I am logged in as a standard user
+
   @smoke @checkout_success
   Scenario: Shopper completes a purchase successfully
-    Given I am logged in as a standard user
-    And I have "Sauce Labs Backpack" in my shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
     And I confirm my purchase
     Then I should see the order confirmation message "Thank you for your order!"
 
-  @checkout_review
+  @regression @checkout_review
   Scenario: Shopper reviews the selected product before confirming the purchase
-    Given I am logged in as a standard user
-    And I have "Sauce Labs Backpack" in my shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
     Then I should see the order summary
     And the order summary should include "Sauce Labs Backpack"
 
-  @checkout_required_information
+  @regression @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information
-    Given I am logged in as a standard user
-    And I have "Sauce Labs Backpack" in my shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide checkout information with "<first_name>", "<last_name>" and "<postal_code>"
     Then I should remain on the checkout information page
@@ -35,3 +35,49 @@ Feature: Checkout
       |            | Perez     | 12345       | Error: First Name is required  |
       | Juan       |           | 12345       | Error: Last Name is required   |
       | Juan       | Perez     |             | Error: Postal Code is required |
+
+  @regression @checkout_information_cancel
+  Scenario: Cancelling checkout information preserves the shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    And I proceed to checkout
+    When I cancel checkout information
+    Then I should be on the cart page
+    And I should see "Sauce Labs Backpack" in the cart list
+
+  @regression @checkout_overview_cancel
+  Scenario: Cancelling the order summary preserves the shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    And I proceed to checkout
+    And I provide valid checkout information
+    When I cancel the order summary
+    Then I should see the product catalog
+    And the "Remove" button of the "Sauce Labs Backpack" should be visible
+    And I should see the cart badge with the number 1
+
+  @regression @checkout_multiple_products
+  Scenario: Shopper reviews multiple products before confirming the purchase
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+    And I click the shopping cart link
+    When I proceed to checkout
+    And I provide valid checkout information
+    Then I should see the order summary
+    And the order summary should include these products:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+
+  @regression @checkout_back_home
+  Scenario: Shopper returns to the catalog after completing a purchase
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    And I proceed to checkout
+    And I provide valid checkout information
+    And I confirm my purchase
+    When I return to the catalog after purchase
+    Then I should see the product catalog
+    And I should not see the cart badge
+    And the "Add to cart" button of the "Sauce Labs Backpack" should be visible

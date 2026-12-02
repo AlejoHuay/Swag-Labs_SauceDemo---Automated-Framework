@@ -7,6 +7,7 @@ class CheckoutOverviewPage < BasePage
   TITLE = '[data-test="title"]'
   PRODUCT_NAME = '[data-test="inventory-item"] [data-test="inventory-item-name"]'
   FINISH_BUTTON = '[data-test="finish"]'
+  CANCEL_BUTTON = '[data-test="cancel"]'
 
   def displayed?
     has_current_path?(PATH) &&
@@ -15,6 +16,10 @@ class CheckoutOverviewPage < BasePage
 
   def includes_product?(product_name)
     has_css?(PRODUCT_NAME, exact_text: product_name)
+  end
+
+  def cancel_checkout
+    find(:css, CANCEL_BUTTON).click
   end
 
   def confirm_purchase
