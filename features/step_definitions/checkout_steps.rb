@@ -85,3 +85,13 @@ When('I cancel the order summary') do
   checkout_overview_page = CheckoutOverviewPage.new
   checkout_overview_page.cancel_checkout
 end
+
+Then('the order summary should include these products:') do |table|
+  checkout_overview_page = CheckoutOverviewPage.new
+
+  table.hashes.each do |row|
+    product_name = row.fetch('product')
+
+    expect(checkout_overview_page.includes_product?(product_name)).to be true
+  end
+end

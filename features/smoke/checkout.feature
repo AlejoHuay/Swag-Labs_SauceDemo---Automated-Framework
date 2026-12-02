@@ -53,3 +53,20 @@ Feature: Checkout
     Then I should see the product catalog
     And the "Remove" button of the "Sauce Labs Backpack" should be visible
     And I should see the cart badge with the number 1
+
+  @regression @checkout_multiple_products
+  Scenario: Shopper reviews multiple products before confirming the purchase
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+    And I click the shopping cart link
+    When I proceed to checkout
+    And I provide valid checkout information
+    Then I should see the order summary
+    And the order summary should include these products:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
