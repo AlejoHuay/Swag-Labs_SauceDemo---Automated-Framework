@@ -14,7 +14,7 @@ Feature: Checkout
     And I confirm my purchase
     Then I should see the order confirmation message "Thank you for your order!"
 
-  @checkout_review
+  @regression @checkout_review
   Scenario: Shopper reviews the selected product before confirming the purchase
     Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
@@ -22,7 +22,7 @@ Feature: Checkout
     Then I should see the order summary
     And the order summary should include "Sauce Labs Backpack"
 
-  @checkout_required_information
+  @regression @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information
     Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout

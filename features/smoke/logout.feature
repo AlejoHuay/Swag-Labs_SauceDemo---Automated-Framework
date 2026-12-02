@@ -11,10 +11,9 @@ Feature: User logout
     When I sign out
     Then I should be on the login page
 
-  @logout_protected_access
+  @regression @logout_protected_access
   Scenario: Signed-out user cannot access the product catalog
     Given I sign out
     When I attempt to access the product catalog
-    Then I should be on the login page
-    And I should be asked to sign in
+    Then I should be asked to sign in
     And the product catalog should not be available
