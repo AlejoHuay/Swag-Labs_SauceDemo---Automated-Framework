@@ -3,10 +3,12 @@ Feature: Checkout
   I want to complete my purchase
   so that I can receive the products I ordered
 
+  Background:
+    Given I am logged in as a standard user
+
   @smoke @checkout_success
   Scenario: Shopper completes a purchase successfully
-    Given I am logged in as a standard user
-    And I have "Sauce Labs Backpack" in my shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
     And I confirm my purchase
@@ -14,8 +16,7 @@ Feature: Checkout
 
   @checkout_review
   Scenario: Shopper reviews the selected product before confirming the purchase
-    Given I am logged in as a standard user
-    And I have "Sauce Labs Backpack" in my shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
     Then I should see the order summary
@@ -23,8 +24,7 @@ Feature: Checkout
 
   @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information
-    Given I am logged in as a standard user
-    And I have "Sauce Labs Backpack" in my shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide checkout information with "<first_name>", "<last_name>" and "<postal_code>"
     Then I should remain on the checkout information page
