@@ -95,3 +95,8 @@ Then('the order summary should include these products:') do |table|
     expect(checkout_overview_page.includes_product?(product_name)).to be true
   end
 end
+
+When('I return to the catalog after purchase') do
+  checkout_complete_page = CheckoutCompletePage.new
+  checkout_complete_page.return_to_catalog
+end

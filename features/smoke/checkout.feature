@@ -70,3 +70,14 @@ Feature: Checkout
       | Sauce Labs Backpack   |
       | Sauce Labs Bike Light |
       | Sauce Labs Onesie     |
+
+  @regression @checkout_back_home
+  Scenario: Shopper returns to the catalog after completing a purchase
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    And I proceed to checkout
+    And I provide valid checkout information
+    And I confirm my purchase
+    When I return to the catalog after purchase
+    Then I should see the product catalog
+    And I should not see the cart badge
+    And the "Add to cart" button of the "Sauce Labs Backpack" should be visible
