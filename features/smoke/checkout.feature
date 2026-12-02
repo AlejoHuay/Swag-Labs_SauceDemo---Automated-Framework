@@ -43,3 +43,13 @@ Feature: Checkout
     When I cancel checkout information
     Then I should be on the cart page
     And I should see "Sauce Labs Backpack" in the cart list
+
+  @regression @checkout_overview_cancel
+  Scenario: Cancelling the order summary preserves the shopping cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    And I proceed to checkout
+    And I provide valid checkout information
+    When I cancel the order summary
+    Then I should see the product catalog
+    And the "Remove" button of the "Sauce Labs Backpack" should be visible
+    And I should see the cart badge with the number 1

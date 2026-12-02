@@ -80,3 +80,8 @@ When('I cancel checkout information') do
   checkout_information_page = CheckoutInformationPage.new
   checkout_information_page.cancel_checkout
 end
+
+When('I cancel the order summary') do
+  checkout_overview_page = CheckoutOverviewPage.new
+  checkout_overview_page.cancel_checkout
+end
