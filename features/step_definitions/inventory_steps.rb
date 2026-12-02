@@ -19,6 +19,16 @@ Then('every product should show a name, a price and an {string} button') do |lab
   expect(inventory_page.every_product_complete?(label)).to be true
 end
 
+Given('I have added {string} to my cart') do |product|
+  inventory_page.click_product_button('Add to cart', product)
+end
+
+When('I add these products to my cart:') do |table|
+  table.hashes.each do |row|
+    inventory_page.click_product_button('Add to cart', row['product'])
+  end
+end
+
 When('I click the {string} button of the {string}') do |label, product|
   inventory_page.click_product_button(label, product)
 end

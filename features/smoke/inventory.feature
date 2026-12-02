@@ -15,23 +15,23 @@ Feature: Product catalog and shopping cart
   Scenario: Adding a product shows the cart badge
     When I click the "Add to cart" button of the "Sauce Labs Backpack"
     Then the "Remove" button of the "Sauce Labs Backpack" should be visible
-    And I should see the cart badge with the number 1  
+    And I should see the cart badge with the number 1
 
   @smoke @cart
   Scenario: The cart page lists the added product
-    When I click the "Add to cart" button of the "Sauce Labs Backpack"
-    And I click the shopping cart link
+    Given I have added "Sauce Labs Backpack" to my cart
+    When I click the shopping cart link
     Then I should be on the cart page
-    And I should see "Sauce Labs Backpack" in the cart list 
+    And I should see "Sauce Labs Backpack" in the cart list
 
-  @cart
+  @cart @regression
   Scenario: Removing a product hides the cart badge
-    When I click the "Add to cart" button of the "Sauce Labs Backpack"
-    And I click the "Remove" button of the "Sauce Labs Backpack"
+    Given I have added "Sauce Labs Backpack" to my cart
+    When I click the "Remove" button of the "Sauce Labs Backpack"
     Then the "Add to cart" button of the "Sauce Labs Backpack" should be visible
     And I should not see the cart badge
 
-  @cart
+  @cart @regression
   Scenario Outline: Each product can be added to the cart
     When I click the "Add to cart" button of the "<product>"
     Then the "Remove" button of the "<product>" should be visible
@@ -46,18 +46,26 @@ Feature: Product catalog and shopping cart
       | Sauce Labs Onesie                 |
       | Test.allTheThings() T-Shirt (Red) |
 
-  @cart
-  Scenario: Removing a product from the cart page empties the cart
-    When I click the "Add to cart" button of the "Sauce Labs Backpack"
-    And I click the shopping cart link
-    And I click the "Remove" button of the "Sauce Labs Backpack"
-    Then I should not see "Sauce Labs Backpack" in the cart list
-    And I should not see the cart badge 
+  @cart @regression
+  Scenario: Adding several products updates the cart badge
+    When I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+    Then I should see the cart badge with the number 2
+    And the "Remove" button of the "Sauce Labs Backpack" should be visible
+    And the "Remove" button of the "Sauce Labs Bike Light" should be visible
 
-  @cart
+  @cart @regression
+  Scenario: Removing a product from the cart page empties the cart
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    When I click the "Remove" button of the "Sauce Labs Backpack"
+    Then I should not see "Sauce Labs Backpack" in the cart list
+    And I should not see the cart badge
+
+  @cart @regression
   Scenario: Continue Shopping returns to the catalog keeping the cart
-    When I click the "Add to cart" button of the "Sauce Labs Backpack"
-    And I click the shopping cart link
-    And I click the "Continue Shopping" button on the cart page
+    Given I have "Sauce Labs Backpack" in my shopping cart
+    When I click the "Continue Shopping" button on the cart page
     Then I should see the product catalog
     And I should see the cart badge with the number 1
