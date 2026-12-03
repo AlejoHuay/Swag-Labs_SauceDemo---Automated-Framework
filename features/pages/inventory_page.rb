@@ -9,6 +9,7 @@ class InventoryPage < BasePage
   PRODUCT_PRICE = '[data-test="inventory-item-price"]'
   CART_BADGE    = '[data-test="shopping-cart-badge"]'
   CART_LINK     = '[data-test="shopping-cart-link"]'
+  SORT_SELECT   = '[data-test="product-sort-container"]'
 
   def product_list_displayed?
     has_css?(PRODUCT_LIST) && has_css?(PRODUCT, minimum: 1)
@@ -50,6 +51,17 @@ class InventoryPage < BasePage
 
   def product_list_hidden?
     has_no_css?(PRODUCT_LIST)
+  end
+
+  def sort_by(option)
+    find(:css, SORT_SELECT).select(option)
+  end
+
+  def first_product_is?(product_name)
+    has_xpath?(
+      "(.//*[@data-test='inventory-list']//*[@data-test='inventory-item'])[1]" \
+      "//*[@data-test='inventory-item-name'][normalize-space(.)='#{product_name}']"
+    )
   end
 
   private
