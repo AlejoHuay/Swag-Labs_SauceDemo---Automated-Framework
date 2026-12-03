@@ -16,6 +16,14 @@ class CartPage < BasePage
     has_xpath?(item_name_xpath(product_name))
   end
 
+  def lists_product_with?(product_name, quantity, price)
+    has_xpath?(
+      "#{item_row_xpath(product_name)}" \
+      "[.//*[@data-test='item-quantity'][normalize-space(.)='#{quantity}']]" \
+      "[.//*[@data-test='inventory-item-price'][normalize-space(.)='#{price}']]"
+    )
+  end
+
   def lacks_product?(product_name)
     displayed? && has_no_xpath?(item_name_xpath(product_name))
   end
@@ -29,6 +37,11 @@ class CartPage < BasePage
   end
 
   private
+
+  def item_row_xpath(product_name)
+    ".//*[@data-test='cart-list']//*[@data-test='inventory-item']" \
+      "[.//*[@data-test='inventory-item-name'][normalize-space(.)='#{product_name}']]"
+  end
 
   def item_name_xpath(product_name)
     ".//*[@data-test='cart-list']//*[@data-test='inventory-item-name'][normalize-space(.)='#{product_name}']"
