@@ -22,6 +22,10 @@ class LoginPage < BasePage
         find(:css, ERROR_MESSAGE)
     end
 
+    def validation_message_hidden?
+      has_no_css?(ERROR_MESSAGE)
+    end
+
     def displayed?
       has_current_path?('/') &&
         has_css?(USERNAME_FIELD) &&

@@ -4,7 +4,7 @@
 
 **Responsable:** Alejandro — Persona A: Autenticación.
 
-Esta cobertura verifica el acceso de un usuario estándar y el rechazo de dos condiciones: cuenta bloqueada y contraseña incorrecta.
+Esta cobertura verifica el acceso de un usuario estándar, los rechazos de autenticación, los campos obligatorios, el acceso directo sin sesión y la recuperación después de una contraseña incorrecta.
 
 Los escenarios están escritos en inglés con estilo declarativo. Las interacciones y los selectores están encapsulados en `LoginPage`.
 
@@ -92,6 +92,30 @@ Este escenario cubre el acceso al inventario desde una sesión no autenticada. N
 
 Este Scenario Outline genera dos casos independientes. No cubre ambos campos vacíos simultáneamente, valores compuestos únicamente por espacios ni todas las combinaciones de credenciales inválidas.
 
+### 6. Rechazo de usuario inexistente
+
+**Etiquetas:** `@regression @login_unknown_user`
+
+**Precondición:** el visitante se encuentra en el login.
+
+**Acción:** intenta iniciar sesión con un usuario inexistente y la contraseña pública de demostración.
+
+**Resultados esperados:** aparece `Epic sadface: Username and password do not match any user in this service`, permanecen visibles los campos y el botón de login en `/` y no se muestra el catálogo.
+
+**Justificación de regresión:** cubre una identidad desconocida, complementando el caso de usuario válido con contraseña incorrecta.
+
+### 7. Recuperación después de una contraseña incorrecta
+
+**Etiquetas:** `@regression @login_retry_success`
+
+**Precondición:** un usuario estándar recibió el mensaje de credenciales incorrectas y sigue en el formulario de login. El `Given` realiza y comprueba ese rechazo dentro del propio escenario.
+
+**Acción:** vuelve a enviar las credenciales con la contraseña correcta, sin recargar la página ni reiniciar la sesión.
+
+**Resultados esperados:** se muestra la lista de productos en `/inventory.html` y no se muestra el mensaje de validación del login.
+
+**Justificación de regresión:** verifica que un rechazo previo no impida un intento válido posterior. No depende de ejecutar otro escenario previamente.
+
 ## Datos de prueba
 
 Las credenciales se proporcionan mediante variables de entorno en la misma terminal desde la que se ejecuta Cucumber.
@@ -102,6 +126,7 @@ Las credenciales se proporcionan mediante variables de entorno en la misma termi
 | `TEST_PASSWORD` | Contraseña correcta de demostración. |
 | `LOCKED_OUT_USERNAME` | Usuario bloqueado de demostración. |
 | `INVALID_PASSWORD` | Contraseña deliberadamente incorrecta y no vacía. |
+| `UNKNOWN_USERNAME` | Nombre inexistente, por ejemplo `unknown_user_for_auth_test`; no utilizar un usuario válido de demostración. |
 | `HEADLESS` | Controla si Chrome muestra su ventana; `false` permite observar la ejecución. |
 
 `INVALID_PASSWORD` debe ser diferente de `TEST_PASSWORD`.
@@ -159,9 +184,26 @@ $LASTEXITCODE
 
 El perfil `smoke` exige la etiqueta `@smoke`. La expresión adicional selecciona cualquiera de las tres etiquetas de autenticación.
 
+### Ejecutar los dos nuevos escenarios de regresión
+
+```powershell
+$env:TEST_USERNAME = 'standard_user'
+$env:TEST_PASSWORD = 'secret_sauce'
+$env:INVALID_PASSWORD = 'incorrect_password_for_test'
+$env:UNKNOWN_USERNAME = 'unknown_user_for_auth_test'
+$env:HEADLESS = 'false'
+bundle exec cucumber -p dry_run --tags '@login_unknown_user or @login_retry_success'
+bundle exec cucumber -p default --tags '@login_unknown_user or @login_retry_success'
+$LASTEXITCODE
+```
+
+El perfil `default` produce `reports/default.html`. Ambos casos carecen de `@smoke`, por lo que el perfil `smoke` no los selecciona. El dry-run no ejecuta sus acciones.
+
 ## Resultados y evidencias
 
-La ejecución fue satisfactoria para los tres escenarios:
+Validación del 3 de diciembre de 2026: sintaxis correcta de los tres archivos Ruby modificados; dry-run de los dos nuevos escenarios con sus diez pasos definidos; ejecución real en Chrome de los ocho casos de autenticación y acceso, todos aprobados y código de salida 0. El reporte de esta ejecución es `reports/default.html`. No se instalaron ni descargaron componentes. La consulta WMI de Cucumber requirió ejecutar fuera del entorno restringido.
+
+Los siguientes resultados corresponden a la validación anterior de los tres escenarios smoke de login:
 
 | Escenario | Resultado reportado |
 | --- | --- |

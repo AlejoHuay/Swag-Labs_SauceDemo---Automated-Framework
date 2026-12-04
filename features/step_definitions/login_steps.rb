@@ -36,6 +36,29 @@ When('I attempt to sign in as a standard user with an incorrect password') do
   )
 end
 
+When('I attempt to sign in with an unknown username') do
+  @login_page.sign_in(
+    username: ENV.fetch('UNKNOWN_USERNAME'),
+    password: ENV.fetch('TEST_PASSWORD')
+  )
+end
+
+Given('my previous sign-in attempt was rejected because of an incorrect password') do
+  @login_page.sign_in(
+    username: ENV.fetch('TEST_USERNAME'),
+    password: ENV.fetch('INVALID_PASSWORD')
+  )
+  expect(@login_page.error_message).to have_text(
+    'Epic sadface: Username and password do not match any user in this service',
+    exact: true
+  )
+  expect(@login_page.displayed?).to be true
+end
+
+Then('I should not see a login validation message') do
+  expect(@login_page.validation_message_hidden?).to be true
+end
+
 When('I attempt to sign in without a {string}') do |missing_field|
   case missing_field
   when 'username'

@@ -22,5 +22,5 @@ Then('I should be asked to sign in') do
 end
 
 Then('the product catalog should not be displayed') do
-  expect(@inventory_page.product_list_hidden?).to be true
+  expect(InventoryPage.new.product_list_hidden?).to be true
 end
