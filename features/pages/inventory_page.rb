@@ -10,9 +10,17 @@ class InventoryPage < BasePage
   CART_BADGE    = '[data-test="shopping-cart-badge"]'
   CART_LINK     = '[data-test="shopping-cart-link"]'
   SORT_SELECT   = '[data-test="product-sort-container"]'
+  PATH          = '/inventory.html'
+  TITLE         = '[data-test="title"]'
 
   def product_list_displayed?
     has_css?(PRODUCT_LIST) && has_css?(PRODUCT, minimum: 1)
+  end
+
+  def catalog_shown_with?(title, count)
+    has_current_path?(PATH) &&
+      has_css?(TITLE, exact_text: title) &&
+      has_css?(PRODUCT, count: count)
   end
 
   def every_product_complete?(button_label)

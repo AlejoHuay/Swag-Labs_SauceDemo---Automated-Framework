@@ -11,6 +11,10 @@ module InventoryWorld
 end
 World(InventoryWorld)
 
+Then('I should see the {string} page with {int} products') do |title, count|
+  expect(inventory_page.catalog_shown_with?(title, count)).to be true
+end
+
 Then('I should see the product list') do
   expect(inventory_page.product_list_displayed?).to be true
 end

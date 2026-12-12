@@ -32,6 +32,10 @@ Then('I should see the order summary') do
   expect(@checkout_overview_page.displayed?).to be true
 end
 
+Then('I should see the order summary with {string} and the item total {string}') do |product_name, item_total|
+  expect(CheckoutOverviewPage.new.summary_shows?(product_name, item_total)).to be true
+end
+
 Then('the order summary should include {string}') do |product_name|
   checkout_overview_page = CheckoutOverviewPage.new
   expect(checkout_overview_page.includes_product?(product_name)).to be true

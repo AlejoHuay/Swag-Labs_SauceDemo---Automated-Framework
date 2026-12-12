@@ -25,6 +25,11 @@ When('I attempt to sign in with valid credentials for a locked-out user') do
   )
 end
 
+Then('I should see the login form with the username field, the password field and the "Login" button') do
+  login_page = @login_page || LoginPage.new
+  expect(login_page.displayed?).to be true
+end
+
 Then('I should remain on the login page') do
   expect(@login_page.displayed?).to be true
 end
