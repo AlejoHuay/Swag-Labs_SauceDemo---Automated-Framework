@@ -30,6 +30,6 @@ class LoginPage < BasePage
       has_current_path?('/') &&
         has_css?(USERNAME_FIELD) &&
         has_css?(PASSWORD_FIELD) &&
-        has_css?(LOGIN_BUTTON)
+        has_css?(LOGIN_BUTTON) { |button| button.value == 'Login' }
     end
 end
