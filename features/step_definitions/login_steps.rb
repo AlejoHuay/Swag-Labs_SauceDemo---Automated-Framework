@@ -30,10 +30,6 @@ Then('I should see the login form with the username field, the password field an
   expect(login_page.displayed?).to be true
 end
 
-Then('I should remain on the login page') do
-  expect(@login_page.displayed?).to be true
-end
-
 When('I attempt to sign in as a standard user with an incorrect password') do
   @login_page.sign_in(
     username: ENV.fetch('TEST_USERNAME'),

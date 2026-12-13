@@ -1,11 +1,69 @@
-# Framework de automatización — SauceDemo
+# Pruebas automatizadas de SauceDemo
 
-Base técnica para que el equipo desarrolle pruebas de humo de https://www.saucedemo.com/.
-Esta entrega contiene configuración, ejecución, aislamiento, evidencias y documentación.
-No contiene comportamientos de negocio, escenarios, steps, selectores ni datos de usuarios.
+El equipo verifica [SauceDemo](https://www.saucedemo.com/) desde Chrome con Ruby y Cucumber.
+La suite contiene **8 archivos Gherkin y 38 casos ejecutables**, de los cuales **9 son smoke y 29 de regresión**.
+Cada fila de `Examples` genera un caso independiente. Una tabla de datos dentro de un paso pertenece a un solo caso.
 
-**Esta base todavía no contiene escenarios de negocio. Una ejecución con
-0 escenarios no demuestra que SauceDemo haya superado pruebas de humo**.
+| Archivo en `features/smoke/` | Casos | Smoke |
+| --- | ---: | ---: |
+| login.feature | 7 | 3 |
+| access_control.feature | 1 | 1 |
+| inventory.feature | 13 | 3 |
+| cart_item_details.feature | 1 | 0 |
+| catalog_sorting.feature | 4 | 0 |
+| product_detail.feature | 1 | 0 |
+| checkout.feature | 9 | 1 |
+| logout.feature | 2 | 1 |
+
+## Ejecución desde PowerShell
+
+Desde la raíz, verificar el entorno previamente instalado y abrir una sesión técnica en `about:blank` con cierre automático.
+
+```powershell
+ruby scripts/check_environment.rb
+bundle check
+bundle exec ruby scripts/check_browser.rb
+```
+
+Configurar los cinco datos de demostración en cada nueva terminal. El usuario desconocido debe ser inexistente y la contraseña incorrecta debe ser distinta de la válida. Si falta una variable, `ENV.fetch` interrumpe el paso que la necesita.
+
+```powershell
+$env:TEST_USERNAME = 'standard_user'
+$env:TEST_PASSWORD = 'secret_sauce'
+$env:LOCKED_OUT_USERNAME = 'locked_out_user'
+$env:INVALID_PASSWORD = 'incorrect_password_for_test'
+$env:UNKNOWN_USERNAME = 'unknown_user_for_auth_test'
+```
+
+Los perfiles de [cucumber.yml](config/cucumber.yml) imprimen los resultados en consola y reemplazan su propio reporte HTML.
+
+| Comando | Alcance | Reporte |
+| --- | --- | --- |
+| `bundle exec cucumber -p dry_run` | Carga y correspondencia de pasos sin abrir Chrome. Revisar pasos indefinidos o ambiguos. | `reports/dry_run.html` |
+| `bundle exec cucumber -p smoke` | Solo escenarios con `@smoke` | `reports/smoke.html` |
+| `bundle exec cucumber -p default` | Todos los casos bajo `features/` | `reports/default.html` |
+
+Para filtrar por etiqueta o ejecutar únicamente autenticación y acceso sin cargar perfiles, elegir el comando correspondiente.
+
+```powershell
+bundle exec cucumber -p default --tags '@regression'
+bundle exec cucumber features/smoke/login.feature features/smoke/access_control.feature -P --publish-quiet
+$LASTEXITCODE
+```
+
+El primer comando reemplaza `default.html` con la selección filtrada. El segundo imprime en consola. Consultar `$LASTEXITCODE` inmediatamente después del comando que interese y comprobar el número de casos ejecutados.
+
+## Estructura y Page Object Model
+
+- `Gemfile` y `Gemfile.lock` fijan las dependencias. `config/` define perfiles, variables y driver.
+- `features/smoke/` reúne ambos tipos de pruebas. Las etiquetas determinan la selección.
+- `features/step_definitions/` conecta el Gherkin con las acciones y las aserciones de RSpec.
+- `features/pages/` implementa Page Object Model. Las clases heredan de `BasePage`, que integra Capybara. Cada objeto concentra los localizadores y acciones de su pantalla o componente.
+- `features/support/env.rb` carga el soporte y registra el driver. `hooks.rb` prepara y adjunta evidencias antes de que Capybara limpie la sesión.
+- `scripts/` contiene diagnósticos independientes. `reports/` guarda HTML y `screenshots/` los PNG de fallos si había navegador. Ambos directorios excluyen los resultados de Git.
+- `docs/` reúne [arquitectura](docs/architecture.md), [flujo de trabajo](docs/team_workflow.md), [criterios de autenticación](docs/authentication_acceptance.md) y [guion de la demo](docs/demo/README.md).
+
+Por ejemplo, `LoginPage#sign_in` envía el formulario. El paso compartido de catálogo llama a `InventoryPage#catalog_shown_with?` para comprobar la ruta, el título exacto y seis productos visibles. Capybara espera las condiciones y Selenium WebDriver controla Chrome.
 
 ## Entorno y dependencias
 
@@ -30,21 +88,6 @@ La gema `selenium` se conserva con `require: false`; la integración usa únicam
 No instalar, actualizar ni agregar dependencias sin autorización del equipo.
 Si falta una versión, registrar el error y acordar el cambio mínimo antes de actuar.
 El lockfile pertenece al repositorio; no editarlo manualmente.
-
-## Organización
-
-- `config/`: variables validadas, perfiles y construcción compartida del driver.
-- `features/smoke/`: reservado para futuros escenarios en inglés.
-- `features/step_definitions/`: reservado para futuras conexiones entre Gherkin y objetos.
-- `features/pages/`: solo `BasePage`, con el DSL de Capybara.
-- `features/support/`: carga determinista, RSpec Expectations y evidencias técnicas.
-- `scripts/`: diagnósticos independientes del entorno y navegador.
-- `reports/`: reportes HTML locales, ignorados en Git salvo `.gitkeep`.
-- `screenshots/`: PNG de fallos, ignorados en Git salvo `.gitkeep`.
-- `docs/`: arquitectura y acuerdos de trabajo.
-
-Se añadió `config/browser.rb` para compartir exactamente la configuración entre
-Cucumber y el diagnóstico; no introduce una capa de negocio.
 
 ## Variables desde PowerShell
 
@@ -72,51 +115,4 @@ disponible de cada componente. Si no son compatibles, indicar una pareja compati
 ya instalada con `CHROME_BINARY` y `CHROMEDRIVER_PATH` (rutas completas a los `.exe`).
 Una variable explícita inválida produce un error, no una búsqueda alternativa.
 
-Se comprobó Chrome y ChromeDriver 158.0.8127.88 existentes en la caché local.
-Se pasan el binario y el servicio explícitamente: Selenium Manager no interviene y
-el framework no descarga componentes. Si faltan, detener el diagnóstico y solicitar
-autorización antes de cualquier instalación. No se desactiva TLS, sandbox ni seguridad web.
-
-## Comandos disponibles
-
-```powershell
-ruby scripts/check_environment.rb
-bundle check
-bundle exec ruby scripts/check_browser.rb
-bundle exec cucumber -p default
-bundle exec cucumber -p smoke
-bundle exec cucumber -p dry_run
-```
-
-El diagnóstico abre únicamente `about:blank` y cierra en `ensure`. Código 0 significa
-sesión creada y cerrada; 1 indica fallo de configuración o apertura; 2 indica error
-de cierre. No es un Smoke Test de la AUT. Para comprobar Chrome sin ventana:
-
-```powershell
-$env:HEADLESS = 'true'
-bundle exec ruby scripts/check_browser.rb
-Remove-Item Env:HEADLESS -ErrorAction SilentlyContinue
-```
-
-`default` descubre los futuros archivos bajo `features/`; `smoke` selecciona `@smoke`.
-`dry_run` carga soporte y comprueba correspondencia de pasos cuando existan escenarios,
-sin ejecutar steps ni hooks. Actualmente no hay escenarios ni steps: no se verificó
-ninguna correspondencia entre ellos. La carga no abre Chrome. No combinar estos perfiles en
-un mismo comando. No habilitar publicación de Cucumber mediante variables externas.
-
-Cada perfil escribe consola legible y su propio archivo: `reports/default.html`,
-`reports/smoke.html` y `reports/dry_run.html`. Repetir un perfil reemplaza su reporte.
-Los reportes actuales con cero escenarios solo documentan carga técnica.
-Las capturas de fallo se guardan en `screenshots/failure_<fecha>_<aleatorio>.png`
-y se adjuntan al HTML. Los nombres no incluyen textos de escenarios ni caracteres
-inválidos en Windows. Revisar evidencias antes de compartirlas, pues pueden mostrar
-información de la sesión.
-
-## Validación y siguientes pasos
-
-Consultar [validación técnica](docs/validation.md) para resultados y limitaciones,
-[arquitectura](docs/architecture.md) para carga y hooks, y
-[flujo del equipo](docs/team_workflow.md) para ampliar la base.
-El equipo debe acordar los flujos críticos y criterios de aceptación, redactar Gherkin
-en inglés y después implementar steps y Page Objects. Esa selección no forma parte
-de esta entrega.
+El framework utiliza Chrome y ChromeDriver locales sin descargas automáticas. Si falta un componente, acordar el cambio antes de instalarlo.
