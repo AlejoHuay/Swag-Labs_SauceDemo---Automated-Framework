@@ -8,7 +8,7 @@ Feature: Product catalog and shopping cart
 
   @smoke @catalog
   Scenario: The catalog shows the product list
-    Then I should see the product list
+    Then I should see the "Products" page with 6 products
     And every product should show a name, a price and an "Add to cart" button
 
   @smoke @cart
@@ -67,5 +67,5 @@ Feature: Product catalog and shopping cart
   Scenario: Continue Shopping returns to the catalog keeping the cart
     Given I have "Sauce Labs Backpack" in my shopping cart
     When I click the "Continue Shopping" button on the cart page
-    Then I should see the product catalog
+    Then I should see the "Products" page with 6 products
     And I should see the cart badge with the number 1
