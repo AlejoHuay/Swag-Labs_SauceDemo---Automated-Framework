@@ -15,10 +15,6 @@ Then('I should see the {string} page with {int} products') do |title, count|
   expect(inventory_page.catalog_shown_with?(title, count)).to be true
 end
 
-Then('I should see the product list') do
-  expect(inventory_page.product_list_displayed?).to be true
-end
-
 Then('every product should show a name, a price and an {string} button') do |label|
   expect(inventory_page.every_product_complete?(label)).to be true
 end

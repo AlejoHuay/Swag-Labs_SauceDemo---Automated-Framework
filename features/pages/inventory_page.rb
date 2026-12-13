@@ -65,11 +65,14 @@ class InventoryPage < BasePage
     find(:css, SORT_SELECT).select(option)
   end
 
-  def first_product_is?(product_name)
-    has_xpath?(
-      "(.//*[@data-test='inventory-list']//*[@data-test='inventory-item'])[1]" \
-      "//*[@data-test='inventory-item-name'][normalize-space(.)='#{product_name}']"
-    )
+  def product_names
+    has_css?(PRODUCT, minimum: 1)
+    all(:css, "#{PRODUCT} #{PRODUCT_NAME}").map { |name| name.text.strip }
+  end
+
+  def product_prices
+    has_css?(PRODUCT, minimum: 1)
+    all(:css, "#{PRODUCT} #{PRODUCT_PRICE}").map { |price| price.text.delete('$').to_f }
   end
 
   private
