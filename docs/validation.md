@@ -1,4 +1,27 @@
-# Validación técnica de la entrega
+# Validación de la suite
+
+## Autenticación y acceso · 13 de diciembre de 2026
+
+Rama local `feature/auth-improvements` sobre `8c4ec07`. Chrome sin ventana, con los datos de demostración del README. Los tres archivos Ruby modificados superaron la comprobación de sintaxis.
+
+| Ejecución | Casos | Pasos | Resultado |
+| --- | ---: | ---: | --- |
+| dry_run | 38 | 177 | Omitidos por diseño, sin indefinidos ni ambiguos |
+| smoke | 9 | 36 | Todos aprobados |
+| login y access_control con -P | 8 | 33 | Todos aprobados |
+| default | 38 | 177 | Todos aprobados en 1 min 19,203 s |
+
+Las cuatro ejecuciones terminaron con código 0. Los grupos se solapan. La ejecución completa incluye los nueve smoke y los 29 casos de regresión. Volver a medir en main después de integrar los cambios de catálogo y checkout.
+
+### Revisión de la fase compartida
+
+Entre `316bac2` y `8c4ec07` se añadieron tres definiciones sin cambiar los archivos Gherkin. El paso de formulario reutiliza `LoginPage#displayed?`. El de catálogo usa `InventoryPage#catalog_shown_with?(title, count)` para comprobar ruta, título y cantidad. El de resumen invoca `CheckoutOverviewPage#summary_shows?` para comprobar pantalla, producto y subtotal exacto. El segundo argumento debe incluir el texto completo del subtotal.
+
+Login ya usa los pasos nuevos de formulario y catálogo. El paso nuevo de resumen aún no tiene consumidores en esta revisión. Los escenarios de checkout ejecutados usan la definición anterior. La ampliación de detalle a seis productos y la validación del orden completo siguen pendientes en la parte de catálogo.
+
+Conservar `I should see the product catalog` mientras lo utilicen inventario y checkout. Tras ambas migraciones, buscar referencias con `rg -F 'I should see the product catalog' features/smoke`. Cuando no existan, retirar la definición en `login_steps.rb` y repetir las validaciones. El paso de acceso directo ya no depende de que otro Given cree el objeto de inventario.
+
+## Histórico de la base técnica
 
 Fecha: 26 de noviembre de 2026. No se accedió a SauceDemo ni se crearon escenarios
 Gherkin, step definitions, selectores o datos de negocio para validar esta base.

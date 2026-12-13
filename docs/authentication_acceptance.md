@@ -6,7 +6,7 @@
 
 Esta cobertura verifica el acceso de un usuario estándar, los rechazos de autenticación, los campos obligatorios, el acceso directo sin sesión y la recuperación después de una contraseña incorrecta.
 
-Los escenarios están escritos en inglés con estilo declarativo. Las interacciones y los selectores están encapsulados en `LoginPage`.
+Los escenarios están escritos en inglés con estilo declarativo. `LoginPage` e `InventoryPage` encapsulan las interacciones y los selectores. En cada rechazo se comprueban la ruta `/`, los campos de usuario y contraseña y el botón con el texto exacto `Login`.
 
 ## Escenarios y criterios de aceptación
 
@@ -21,7 +21,7 @@ Los escenarios están escritos en inglés con estilo declarativo. Las interaccio
 **Resultados esperados:**
 
 - La aplicación navega a `/inventory.html`.
-- La página muestra el texto `Products`.
+- El título es exactamente `Products` y se ven seis productos.
 
 **Justificación de smoke:** la autenticación permite acceder a los flujos principales. Un fallo impediría continuar con las operaciones del usuario.
 
@@ -112,7 +112,7 @@ Este Scenario Outline genera dos casos independientes. No cubre ambos campos vac
 
 **Acción:** vuelve a enviar las credenciales con la contraseña correcta, sin recargar la página ni reiniciar la sesión.
 
-**Resultados esperados:** se muestra la lista de productos en `/inventory.html` y no se muestra el mensaje de validación del login.
+**Resultados esperados:** se ven el título exacto `Products` y seis productos en `/inventory.html` y no se muestra el mensaje de validación del login.
 
 **Justificación de regresión:** verifica que un rechazo previo no impida un intento válido posterior. No depende de ejecutar otro escenario previamente.
 
@@ -149,6 +149,14 @@ Las personas B y C pueden utilizarlo como precondición de sus propios escenario
 ## Comandos de ejecución
 
 Ejecutar desde la raíz del proyecto, en PowerShell, con las variables de prueba configuradas.
+
+### Ejecutar los ocho casos de autenticación y acceso
+
+Configurar las cinco variables de datos indicadas en el [README](../README.md).
+
+```powershell
+bundle exec cucumber features/smoke/login.feature features/smoke/access_control.feature -P --publish-quiet
+```
 
 ### Comprobar sintaxis
 

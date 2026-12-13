@@ -6,8 +6,9 @@
    mantener una selección breve que aporte señales rápidas sobre funciones esenciales.
 3. **Acordar criterios de aceptación:** definir precondición, acción y resultado
    observable; resolver ambigüedades antes de escribir código.
-4. **Formular escenarios declarativos en inglés:** expresar intención de negocio,
-   evitando clics, selectores, detalles del navegador e implementación.
+4. **Formular escenarios en inglés.** Usar el estilo declarativo para expresar
+   intención de negocio y el estilo imperativo cuando importe la interacción
+   concreta, como pulsar «Continue Shopping». Mantener los selectores en los Page Objects.
 5. **Revisar en equipo:** confirmar que negocio entiende el comportamiento y que
    desarrollo y QA comparten el criterio de éxito.
 6. **Implementar steps y Page Objects:** reutilizar lenguaje con sentido de negocio,
@@ -37,5 +38,16 @@
   Revisar evidencias del fallo real, no solo el color del reporte. No aceptar una
   ejecución vacía como demostración de cobertura.
 
-La selección e implementación de los Smoke Tests corresponde al trabajo posterior
-del equipo. Esta base no propone comportamientos específicos de SauceDemo.
+## Revisión de escenarios y pasos compartidos
+
+Mantener un flujo Given–When–Then. Usar And para ampliar la misma fase.
+Si hace falta otra acción después del resultado, separar los comportamientos
+en escenarios independientes. Precisar el resultado con texto, cantidades
+o controles visibles. Por ejemplo, tras iniciar sesión se esperan el título
+`Products` y seis productos.
+
+Crear el paso nuevo, migrar cada feature en su rama y retirar el anterior
+solo al comprobar que ningún archivo Gherkin lo usa. Antes de cada PR,
+ejecutar dry-run, smoke y los archivos propios con `-P`. Solicitar revisión
+cruzada y volver a ejecutar la suite completa tras integrar las ramas.
+Actualizar las cifras del README y de la demo con el reporte final.
