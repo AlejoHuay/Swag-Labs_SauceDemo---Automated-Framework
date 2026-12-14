@@ -21,6 +21,20 @@ Feature: Checkout
     And I provide valid checkout information
     Then I should see the order summary with "Sauce Labs Backpack" and the item total "Item total: $29.99"
 
+  @regression @checkout_tax
+  Scenario Outline: Shopper reviews the calculated tax before confirming the purchase
+    Given I have "<product>" in my shopping cart
+    When I proceed to checkout
+    And I provide valid checkout information
+    Then I should see the order summary with "<product>" and the item total "<subtotal>"
+    And the order tax should be "<tax>"
+
+    Examples:
+      | product                  | subtotal           | tax        |
+      | Sauce Labs Onesie        | Item total: $7.99  | Tax: $0.64 |
+      | Sauce Labs Backpack      | Item total: $29.99 | Tax: $2.40 |
+      | Sauce Labs Fleece Jacket | Item total: $49.99 | Tax: $4.00 |
+
   @regression @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information
     Given I have "Sauce Labs Backpack" in my shopping cart

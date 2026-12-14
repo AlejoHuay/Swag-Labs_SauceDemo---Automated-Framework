@@ -101,6 +101,10 @@ Then('the order subtotal should be {string}') do |item_total|
   expect(CheckoutOverviewPage.new.subtotal_shows?(item_total)).to be true
 end
 
+Then('the order tax should be {string}') do |tax|
+  expect(CheckoutOverviewPage.new.tax_shows?(tax)).to be true
+end
+
 When('I return to the catalog after purchase') do
   checkout_complete_page = CheckoutCompletePage.new
   checkout_complete_page.return_to_catalog
