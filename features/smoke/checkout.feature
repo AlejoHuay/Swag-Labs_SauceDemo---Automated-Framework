@@ -63,12 +63,12 @@ Feature: Checkout
     And I click the shopping cart link
     When I proceed to checkout
     And I provide valid checkout information
-    Then I should see the order summary with "Sauce Labs Backpack" and the item total "Item total: $47.97"
-    And the order summary should include these products:
-      | product               |
-      | Sauce Labs Backpack   |
-      | Sauce Labs Bike Light |
-      | Sauce Labs Onesie     |
+    Then the order summary should list these products:
+      | product               | quantity | price  |
+      | Sauce Labs Backpack   | 1        | $29.99 |
+      | Sauce Labs Bike Light | 1        | $9.99  |
+      | Sauce Labs Onesie     | 1        | $7.99  |
+    And the order subtotal should be "Item total: $47.97"
 
   @regression @checkout_back_home
   Scenario: Shopper returns to the catalog after completing a purchase
