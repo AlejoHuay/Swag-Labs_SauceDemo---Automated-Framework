@@ -14,6 +14,6 @@ Feature: User logout
   @regression @logout_protected_access
   Scenario: Signed-out user cannot access the product catalog
     Given I sign out
-    When I attempt to access the product catalog
+    When I attempt to access the product catalog directly
     Then I should be asked to sign in
     And the product catalog should not be available
