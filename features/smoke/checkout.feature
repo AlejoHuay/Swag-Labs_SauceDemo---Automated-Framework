@@ -67,6 +67,41 @@ Feature: Checkout
     And the "Remove" button of the "Sauce Labs Backpack" should be visible
     And I should see the cart badge with the number 1
 
+  @regression @checkout_multiple_cancel @checkout_multiple_information_cancel
+  Scenario: Cancelling checkout information preserves multiple products
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+    And I click the shopping cart link
+    And I proceed to checkout
+    When I cancel checkout information
+    Then I should be on the cart page
+    And the cart should list these products:
+      | product               | quantity | price  |
+      | Sauce Labs Backpack   | 1        | $29.99 |
+      | Sauce Labs Bike Light | 1        | $9.99  |
+      | Sauce Labs Onesie     | 1        | $7.99  |
+    And I should see the cart badge with the number 3
+
+  @regression @checkout_multiple_cancel @checkout_multiple_overview_cancel
+  Scenario: Cancelling the order summary preserves multiple products
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+    And I click the shopping cart link
+    And I proceed to checkout
+    And I provide valid checkout information
+    When I cancel the order summary
+    Then I should see the "Products" page with 6 products
+    And the "Remove" button of the "Sauce Labs Backpack" should be visible
+    And the "Remove" button of the "Sauce Labs Bike Light" should be visible
+    And the "Remove" button of the "Sauce Labs Onesie" should be visible
+    And I should see the cart badge with the number 3
+
   @regression @checkout_multiple_products
   Scenario: Shopper reviews multiple products before confirming the purchase
     Given I add these products to my cart:
