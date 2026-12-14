@@ -120,6 +120,25 @@ Feature: Checkout
     And the order tax should be "Tax: $3.84"
     And the order total should be "Total: $51.81"
 
+  @regression @checkout_multiple_purchase
+  Scenario: Shopper completes a purchase with multiple products
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+    And I click the shopping cart link
+    And I proceed to checkout
+    And I provide valid checkout information
+    When I confirm my purchase
+    Then I should see the order confirmation message "Thank you for your order!"
+    When I return to the catalog after purchase
+    Then I should see the "Products" page with 6 products
+    And I should not see the cart badge
+    And the "Add to cart" button of the "Sauce Labs Backpack" should be visible
+    And the "Add to cart" button of the "Sauce Labs Bike Light" should be visible
+    And the "Add to cart" button of the "Sauce Labs Onesie" should be visible
+
   @regression @checkout_back_home
   Scenario: Shopper returns to the catalog after completing a purchase
     Given I have "Sauce Labs Backpack" in my shopping cart
