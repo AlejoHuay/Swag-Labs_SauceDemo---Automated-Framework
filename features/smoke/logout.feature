@@ -9,7 +9,7 @@ Feature: User logout
   @smoke @logout_success
   Scenario: Standard user signs out successfully
     When I sign out
-    Then I should be on the login page
+    Then I should see the login form with the username field, the password field and the "Login" button
 
   @regression @logout_protected_access
   Scenario: Signed-out user cannot access the product catalog
