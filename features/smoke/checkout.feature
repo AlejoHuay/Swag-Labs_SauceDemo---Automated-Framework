@@ -84,6 +84,42 @@ Feature: Checkout
       | Sauce Labs Onesie     | 1        | $7.99  |
     And the order subtotal should be "Item total: $47.97"
 
+  @regression @checkout_total @checkout_total_two_products
+  Scenario: Shopper verifies the final order total for two products
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+    And I click the shopping cart link
+    When I proceed to checkout
+    And I provide valid checkout information
+    Then the order summary should list these products:
+      | product               | quantity | price  |
+      | Sauce Labs Backpack   | 1        | $29.99 |
+      | Sauce Labs Bike Light | 1        | $9.99  |
+    And the order subtotal should be "Item total: $39.98"
+    And the order tax should be "Tax: $3.20"
+    And the order total should be "Total: $43.18"
+
+  @regression @checkout_total @checkout_total_three_products
+  Scenario: Shopper verifies the final order total for three products
+    Given I add these products to my cart:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
+      | Sauce Labs Onesie     |
+    And I click the shopping cart link
+    When I proceed to checkout
+    And I provide valid checkout information
+    Then the order summary should list these products:
+      | product               | quantity | price  |
+      | Sauce Labs Backpack   | 1        | $29.99 |
+      | Sauce Labs Bike Light | 1        | $9.99  |
+      | Sauce Labs Onesie     | 1        | $7.99  |
+    And the order subtotal should be "Item total: $47.97"
+    And the order tax should be "Tax: $3.84"
+    And the order total should be "Total: $51.81"
+
   @regression @checkout_back_home
   Scenario: Shopper returns to the catalog after completing a purchase
     Given I have "Sauce Labs Backpack" in my shopping cart

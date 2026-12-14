@@ -11,6 +11,7 @@ class CheckoutOverviewPage < BasePage
   PRODUCT_PRICE = '[data-test="inventory-item-price"]'
   ITEM_TOTAL = '[data-test="subtotal-label"]'
   TAX = '[data-test="tax-label"]'
+  TOTAL = '[data-test="total-label"]'
   FINISH_BUTTON = '[data-test="finish"]'
   CANCEL_BUTTON = '[data-test="cancel"]'
 
@@ -47,6 +48,10 @@ class CheckoutOverviewPage < BasePage
 
   def tax_shows?(tax)
     has_css?(TAX, exact_text: tax)
+  end
+
+  def total_shows?(total)
+    has_css?(TOTAL, exact_text: total)
   end
 
   def cancel_checkout
