@@ -19,8 +19,7 @@ Feature: Checkout
     Given I have "Sauce Labs Backpack" in my shopping cart
     When I proceed to checkout
     And I provide valid checkout information
-    Then I should see the order summary
-    And the order summary should include "Sauce Labs Backpack"
+    Then I should see the order summary with "Sauce Labs Backpack" and the item total "Item total: $29.99"
 
   @regression @checkout_required_information
   Scenario Outline: Shopper cannot proceed with incomplete checkout information
@@ -64,7 +63,7 @@ Feature: Checkout
     And I click the shopping cart link
     When I proceed to checkout
     And I provide valid checkout information
-    Then I should see the order summary
+    Then I should see the order summary with "Sauce Labs Backpack" and the item total "Item total: $47.97"
     And the order summary should include these products:
       | product               |
       | Sauce Labs Backpack   |
