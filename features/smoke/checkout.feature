@@ -50,7 +50,7 @@ Feature: Checkout
     And I proceed to checkout
     And I provide valid checkout information
     When I cancel the order summary
-    Then I should see the product catalog
+    Then I should see the "Products" page with 6 products
     And the "Remove" button of the "Sauce Labs Backpack" should be visible
     And I should see the cart badge with the number 1
 
@@ -78,6 +78,6 @@ Feature: Checkout
     And I provide valid checkout information
     And I confirm my purchase
     When I return to the catalog after purchase
-    Then I should see the product catalog
+    Then I should see the "Products" page with 6 products
     And I should not see the cart badge
     And the "Add to cart" button of the "Sauce Labs Backpack" should be visible
