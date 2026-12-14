@@ -26,19 +26,8 @@ When('I provide valid checkout information') do
   )
 end
 
-Then('I should see the order summary') do
-  @checkout_overview_page = CheckoutOverviewPage.new
-
-  expect(@checkout_overview_page.displayed?).to be true
-end
-
 Then('I should see the order summary with {string} and the item total {string}') do |product_name, item_total|
   expect(CheckoutOverviewPage.new.summary_shows?(product_name, item_total)).to be true
-end
-
-Then('the order summary should include {string}') do |product_name|
-  checkout_overview_page = CheckoutOverviewPage.new
-  expect(checkout_overview_page.includes_product?(product_name)).to be true
 end
 
 When('I confirm my purchase') do
@@ -90,14 +79,34 @@ When('I cancel the order summary') do
   checkout_overview_page.cancel_checkout
 end
 
-Then('the order summary should include these products:') do |table|
+Then('the order summary should list these products:') do |table|
   checkout_overview_page = CheckoutOverviewPage.new
+  products = table.hashes
 
-  table.hashes.each do |row|
-    product_name = row.fetch('product')
+  expect(checkout_overview_page.displayed?).to be true
+  expect(checkout_overview_page.product_count_matches?(products.size)).to be true
 
-    expect(checkout_overview_page.includes_product?(product_name)).to be true
+  products.each do |row|
+    expect(
+      checkout_overview_page.lists_product_with?(
+        row.fetch('product'),
+        row.fetch('quantity'),
+        row.fetch('price')
+      )
+    ).to be true
   end
+end
+
+Then('the order subtotal should be {string}') do |item_total|
+  expect(CheckoutOverviewPage.new.subtotal_shows?(item_total)).to be true
+end
+
+Then('the order tax should be {string}') do |tax|
+  expect(CheckoutOverviewPage.new.tax_shows?(tax)).to be true
+end
+
+Then('the order total should be {string}') do |total|
+  expect(CheckoutOverviewPage.new.total_shows?(total)).to be true
 end
 
 When('I return to the catalog after purchase') do

@@ -4,7 +4,7 @@
 
 **Responsable:** Persona C — Checkout y Logout.
 
-Esta cobertura verifica el cierre exitoso de sesión, el rechazo de acceso al inventario después de Logout, la finalización de una compra, la revisión del pedido, la validación de campos obligatorios, la cancelación de Checkout, la revisión de múltiples productos y el retorno al catálogo después de completar una compra.
+Esta cobertura comprende Checkout y Logout: compra individual y múltiple, revisión del pedido, campos obligatorios, cancelaciones, cantidades, precios, subtotales, impuestos, totales, retorno al catálogo, cierre de sesión, rechazo de acceso posterior al Logout y persistencia del carrito después de iniciar sesión nuevamente.
 
 Los escenarios están escritos en inglés con estilo declarativo. Las interacciones y los localizadores se encapsulan mediante Page Object Model.
 
@@ -97,7 +97,7 @@ No cubre todas las combinaciones de datos inválidos, múltiples campos vacíos 
 
 **Acción:** inicia Checkout y proporciona información válida.
 
-**Resultados esperados:** se muestra el resumen `Checkout: Overview` y este contiene el producto seleccionado.
+**Resultados esperados:** se muestra el resumen `Checkout: Overview`, el producto Sauce Labs Backpack y el subtotal exacto `Item total: $29.99`.
 
 **Justificación de prueba complementaria:** conserva la comprobación del resumen del pedido en un escenario independiente, sin ampliar la suite smoke.
 
@@ -128,7 +128,7 @@ Ambos escenarios siguen un único flujo Given → When → Then. El escenario sm
 
 **Resultados esperados:**
 
-- La aplicación retorna al catálogo.
+- La aplicación retorna a `/inventory.html`, con el título Products y exactamente seis productos.
 - El botón Remove de Sauce Labs Backpack permanece visible.
 - El contador del carrito muestra el número 1.
 
@@ -138,30 +138,29 @@ Ambos escenarios siguen un único flujo Given → When → Then. El escenario sm
 
 **Etiquetas:** `@regression @checkout_multiple_products`
 
-**Precondición:** el usuario estándar ha iniciado sesión y agrega los siguientes productos:
-
-| Producto |
-| --- |
-| Sauce Labs Backpack |
-| Sauce Labs Bike Light |
-| Sauce Labs Onesie |
+**Precondición:** el usuario estándar ha iniciado sesión y agrega tres productos al carrito.
 
 **Acción:** accede al carrito, inicia Checkout y proporciona información válida.
 
 **Resultados esperados:**
 
 - Se muestra Checkout Overview.
-- Sauce Labs Backpack está presente en el resumen.
-- Sauce Labs Bike Light está presente en el resumen.
-- Sauce Labs Onesie está presente en el resumen.
+- El resumen contiene exactamente tres productos.
+- Cada producto presenta el nombre, cantidad y precio esperados.
 
-Se utilizan dos Data Tables de Gherkin: una para agregar los productos y otra para comprobar su presencia en el resumen.
+| Producto | Cantidad | Precio |
+| --- | ---: | ---: |
+| Sauce Labs Backpack | 1 | $29.99 |
+| Sauce Labs Bike Light | 1 | $9.99 |
+| Sauce Labs Onesie | 1 | $7.99 |
 
-El Step Definition de verificación recorre las filas mediante table.hashes.each y reutiliza el método includes_product? de CheckoutOverviewPage.
+- El subtotal exacto es `Item total: $47.97`.
 
-**Justificación de prueba complementaria:** comprueba la revisión de varios productos dentro de un mismo pedido sin duplicar escenarios.
+Se utilizan Data Tables para preparar los productos y comprobar sus detalles.
 
-La prueba verifica la presencia de los productos especificados, no sus cantidades, precios ni importes totales.
+CheckoutOverviewPage encapsula la comprobación de la cantidad de productos, los detalles de cada fila y el subtotal.
+
+**Justificación:** verifica la integridad del resumen de un pedido con múltiples productos.
 
 ### 9. Retorno al catálogo después de completar una compra
 
@@ -173,12 +172,156 @@ La prueba verifica la presencia de los productos especificados, no sus cantidade
 
 **Resultados esperados:**
 
-- La aplicación retorna al catálogo de productos.
+- La aplicación retorna a `/inventory.html`, con el título Products y exactamente seis productos.
 - El contador del carrito deja de mostrarse.
 - El botón Add to cart de Sauce Labs Backpack vuelve a estar visible.
 
 **Justificación de prueba complementaria:** verifica el comportamiento posterior a la compra y el estado observable del carrito al regresar al catálogo.
 
+
+### 10. Validación del impuesto del pedido
+
+**Etiquetas:** `@regression @checkout_tax`
+
+**Precondición:** el usuario estándar ha iniciado sesión y tiene el producto correspondiente en el carrito.
+
+**Acción:** inicia Checkout y proporciona información válida.
+
+**Resultados esperados:** el resumen presenta el producto, subtotal e impuesto exactos.
+
+| Producto | Subtotal | Impuesto |
+| --- | ---: | ---: |
+| Sauce Labs Onesie | $7.99 | $0.64 |
+| Sauce Labs Backpack | $29.99 | $2.40 |
+| Sauce Labs Fleece Jacket | $49.99 | $4.00 |
+
+Se utiliza Scenario Outline con tres filas de Examples, generando tres ejecuciones independientes.
+
+Los valores son consistentes con un impuesto del 8 % redondeado a dos decimales para los datos evaluados. No se afirma que se hayan cubierto todas las reglas fiscales o de redondeo.
+
+**Justificación:** comprueba los importes del impuesto antes de confirmar una compra.
+
+### 11. Validación del total final con múltiples productos
+
+**Etiquetas:** `@regression @checkout_total`
+
+**Etiquetas específicas:**
+
+- `@checkout_total_two_products`
+- `@checkout_total_three_products`
+
+**Precondición:** el usuario estándar ha iniciado sesión y agrega dos o tres productos.
+
+**Acción:** accede al carrito, inicia Checkout y proporciona información válida.
+
+**Resultados esperados:**
+
+- Se muestra Checkout Overview.
+- Se verifica la cantidad de productos del resumen.
+- Cada producto presenta el nombre, cantidad y precio esperados.
+- El subtotal, impuesto y total coinciden con los importes esperados.
+
+| Productos | Subtotal | Impuesto | Total |
+| --- | ---: | ---: | ---: |
+| Backpack y Bike Light | $39.98 | $3.20 | $43.18 |
+| Backpack, Bike Light y Onesie | $47.97 | $3.84 | $51.81 |
+
+Cada producto tiene cantidad 1.
+
+Se implementan dos escenarios independientes mediante Data Tables.
+
+**Justificación:** verifica la consistencia de los importes finales para diferentes composiciones del carrito.
+
+### 12. Compra completada con múltiples productos
+
+**Etiquetas:** `@regression @checkout_multiple_purchase`
+
+**Precondición:** el usuario estándar ha iniciado sesión y agrega Backpack, Bike Light y Onesie.
+
+**Acción:** inicia Checkout, proporciona información válida, confirma la compra y retorna al catálogo.
+
+**Resultados esperados:**
+
+- Se muestra la confirmación exacta `Thank you for your order!`.
+- La confirmación se presenta en la página Checkout Complete.
+- Al retornar al catálogo se muestra Products con seis productos.
+- El contador del carrito deja de mostrarse.
+- Los tres productos comprados vuelven a presentar el botón Add to cart.
+
+**Justificación:** amplía la compra exitosa a múltiples productos y verifica el estado observable del carrito después de finalizar el pedido.
+
+### 13. Cancelación de Checkout Information con múltiples productos
+
+**Etiquetas:** `@regression @checkout_multiple_cancel @checkout_multiple_information_cancel`
+
+**Precondición:** el usuario estándar ha iniciado sesión, agrega Backpack, Bike Light y Onesie y accede a Checkout Information.
+
+**Acción:** selecciona Cancel.
+
+**Resultados esperados:**
+
+- La aplicación retorna a la página del carrito.
+- Se conservan los tres productos con sus cantidades y precios esperados.
+- El contador del carrito muestra el número 3.
+
+| Producto | Cantidad | Precio |
+| --- | ---: | ---: |
+| Sauce Labs Backpack | 1 | $29.99 |
+| Sauce Labs Bike Light | 1 | $9.99 |
+| Sauce Labs Onesie | 1 | $7.99 |
+
+**Justificación:** comprueba que cancelar el formulario no elimina los productos seleccionados.
+
+### 14. Cancelación de Checkout Overview con múltiples productos
+
+**Etiquetas:** `@regression @checkout_multiple_cancel @checkout_multiple_overview_cancel`
+
+**Precondición:** el usuario estándar ha iniciado sesión, agrega Backpack, Bike Light y Onesie y proporciona información válida de Checkout.
+
+**Acción:** cancela desde Checkout Overview.
+
+**Resultados esperados:**
+
+- La aplicación retorna a `/inventory.html`.
+- Se muestra Products con seis productos.
+- Los tres productos seleccionados conservan el botón Remove.
+- El contador del carrito muestra el número 3.
+
+**Justificación:** verifica la conservación observable de los productos después de cancelar el resumen del pedido.
+
+### 15. Persistencia del carrito después de Logout y Login
+
+**Etiquetas:** `@regression @logout_cart_behavior`
+
+**Precondición:** el usuario estándar ha iniciado sesión y agrega Backpack, Bike Light y Onesie. El contador muestra el número 3.
+
+**Acción:** cierra sesión, verifica el formulario de autenticación, vuelve a iniciar sesión con el mismo usuario y accede al carrito.
+
+**Resultados esperados:**
+
+- Después de Logout se muestra el formulario de autenticación.
+- Después de Login se muestra Products con seis productos.
+- El contador del carrito conserva el número 3.
+- Los tres productos seleccionados conservan el botón Remove.
+- La página del carrito presenta los productos con sus cantidades y precios esperados.
+
+| Producto | Cantidad | Precio |
+| --- | ---: | ---: |
+| Sauce Labs Backpack | 1 | $29.99 |
+| Sauce Labs Bike Light | 1 | $9.99 |
+| Sauce Labs Onesie | 1 | $7.99 |
+
+**Justificación:** automatiza el comportamiento de persistencia observado durante la exploración de SauceDemo.
+
+La comprobación corresponde al mismo usuario y sesión de navegador durante el escenario. No representa una garantía de persistencia entre dispositivos, navegadores o usuarios diferentes.
+
+## Decisiones de diseño BDD
+
+Se prioriza un único ciclo Given–When–Then por escenario.
+
+Los escenarios de compra múltiple y persistencia del carrito utilizan una segunda secuencia When–Then para verificar estados intermedios antes de continuar con la navegación. Esta decisión evita omitir la comprobación de la confirmación de compra o del estado del catálogo antes de acceder al carrito.
+
+Los escenarios mantienen independencia entre ejecuciones y reutilizan Background, Hooks, Scenario Outline, Examples, Data Tables y Step Definitions compartidos.
 
 ## Datos de prueba
 
@@ -193,6 +336,7 @@ Consultar [criterios de autenticación](authentication_acceptance.md).
 | Producto principal | Sauce Labs Backpack |
 | Producto adicional | Sauce Labs Bike Light |
 | Producto adicional | Sauce Labs Onesie |
+| Producto para validación de impuesto | Sauce Labs Fleece Jacket |
 | First Name válido | Juan |
 | Last Name válido | Perez |
 | Postal Code válido | 12345 |
@@ -208,6 +352,13 @@ Se reutilizan los siguientes componentes compartidos:
 - InventoryWorld e InventoryPage para acceder al catálogo.
 - CartPage para las operaciones sobre el carrito.
 - El paso compartido I should be asked to sign in.
+
+- Validación concreta del catálogo mediante InventoryPage.
+- Validación compartida del formulario de autenticación mediante LoginPage.
+- Navegación directa al catálogo mediante Access Control.
+- Data Tables compartidas para agregar productos.
+- Validación de nombres, cantidades y precios mediante CartPage.
+- Comprobación del contador del carrito y botones Add to cart y Remove.
 
 CheckoutWorld centraliza la secuencia de ingreso de información del comprador para evitar implementaciones duplicadas.
 
@@ -271,6 +422,81 @@ bundle exec cucumber -p smoke
 
 ## Resultados y evidencias
 
+### Validación final C30 — 14 de diciembre de 2026
+
+**Rama evaluada:** `feature/checkout-logout-improvements`.
+
+**Commit base:** `11b299f`.
+
+**Commit funcional evaluado:** `6c928e3`.
+
+**Alcance:** mejoras C19 a C29 y validación integrada del framework completo.
+
+#### Resultados de ejecución
+
+| Ejecución | Escenarios | Pasos | Resultado | Duración |
+| --- | ---: | ---: | --- | --- |
+| Dry Run general | 52 | 278 | Reconocidos sin ejecución | - |
+| Smoke Testing general | 9 | 36 | 100 % Passed | 40,176 s |
+| Suite funcional completa | 52 | 278 | 100 % Passed | 4 min 2,136 s |
+
+Las ejecuciones finalizaron con código de salida 0.
+
+Se verificaron 25 archivos Ruby sin errores de sintaxis. No se identificaron pasos indefinidos ni ambiguos durante el Dry Run.
+
+#### Cobertura funcional actual
+
+| Módulo | Escenarios | Pasos | Smoke | Regression |
+| --- | ---: | ---: | ---: | ---: |
+| Login | 7 | 29 | 3 | 4 |
+| Access Control | 1 | 4 | 1 | 0 |
+| Inventory | 13 | 56 | 3 | 10 |
+| Cart Item Details | 1 | 4 | 0 | 1 |
+| Catalog Sorting | 4 | 12 | 0 | 4 |
+| Product Detail | 6 | 24 | 0 | 6 |
+| Checkout | 17 | 127 | 1 | 16 |
+| Logout | 3 | 22 | 1 | 2 |
+| Total general | 52 | 278 | 9 | 43 |
+| Persona C: Checkout y Logout | 20 | 149 | 2 | 18 |
+
+Cada fila de Examples se contabiliza como una ejecución independiente.
+
+Los 20 escenarios y 149 pasos correspondientes a Checkout y Logout fueron aprobados como parte de la suite completa.
+
+#### Comparación antes y después de las mejoras
+
+| Indicador | Base 11b299f | Commit 6c928e3 |
+| --- | ---: | ---: |
+| Feature Files | 8 | 8 |
+| Escenarios generales | 43 | 52 |
+| Pasos generales | 197 | 278 |
+| Escenarios propios | 11 | 20 |
+| Pasos propios | 68 | 149 |
+| Smoke generales | 9 | 9 |
+| Regression generales | 34 | 43 |
+| Step Definitions | 55 | 54 |
+| Page Objects incluyendo BasePage | 10 | 10 |
+
+Los escenarios propios aumentaron un 81,82 %.
+
+Se eliminaron cuatro Step Definitions obsoletos. La actualización de las validaciones del resumen y la incorporación de subtotal, impuesto y total produjeron un incremento neto de tres definiciones respecto al estado posterior a C23.
+
+El balance general es de una definición menos respecto al commit base.
+
+#### Reportes finales C30
+
+- `reports/C30_final_dry_run.html`
+- `reports/C30_final_smoke.html`
+- `reports/C30_final_full_suite.html`
+
+Los reportes se conservan localmente como evidencia y no se incorporan al control de versiones.
+
+#### Limitaciones
+
+La aprobación del 100 % corresponde exclusivamente a los escenarios ejecutados y al entorno evaluado. No implica cobertura exhaustiva de todas las funcionalidades de SauceDemo ni ausencia absoluta de defectos.
+
+Los resultados corresponden a la rama de mejoras antes de su integración en main.
+
 ### Validación final del Checkpoint 2 — 2 de diciembre de 2026
 
 **Rama evaluada:** feature/checkout.
@@ -292,7 +518,7 @@ Se realizó una auditoría estática final y posteriormente se ejecutaron las pr
 
 El Dry Run, el Smoke Test y la suite funcional completa finalizaron con código de salida 0.
 
-#### Cobertura funcional actual
+#### Cobertura funcional histórica del Checkpoint 2
 
 | Módulo | Escenarios | Smoke | Complementarios |
 | --- | ---: | ---: | ---: |
@@ -443,4 +669,39 @@ El hallazgo documental H-A-01 se atiende mediante la presente actualización de 
 
 Las actividades C16 y C17 fueron descartadas como decisión de alcance.
 
-La validación funcional final obtuvo 30 escenarios y 147 pasos aprobados, incluyendo los componentes de los demás integrantes.
+La validación funcional del Checkpoint 2 obtuvo 30 escenarios y 147 pasos aprobados, incluyendo los componentes de los demás integrantes. Estos resultados son históricos.
+
+### Revisión final de las mejoras C19-C29
+
+| Actividad | Mejora | Commit |
+| --- | --- | --- |
+| C19 | Validación concreta del catálogo | dbfd7c6 |
+| C20 | Resumen del pedido y subtotal | 1a9d8d7 |
+| C21 | Reutilización del formulario Login | ac23d2b |
+| C22 | Reutilización de Access Control | 64ef5a8 |
+| C23 | Eliminación de pasos obsoletos | a9e29f3 |
+| C24 | Detalles de productos del resumen | 49be461 |
+| C25 | Validación del impuesto | 2c5fd62 |
+| C26 | Validación del total final | 17bdf1e |
+| C27 | Compra con múltiples productos | 443efbc |
+| C28 | Cancelación con múltiples productos | 1bdca64 |
+| C29 | Persistencia del carrito | 6c928e3 |
+
+La revisión acumulada identificó cinco archivos funcionales modificados, 190 líneas incorporadas y 33 eliminadas.
+
+Se mantuvieron los Page Objects existentes, los escenarios Smoke y la reutilización de componentes compartidos.
+
+ProtectedAccessPage se conserva porque la ausencia de productos individuales no equivale necesariamente a la ausencia del contenedor del catálogo.
+
+Las validaciones de Checkout y Logout fueron aprobadas junto con los demás módulos del framework.
+
+#### Seguimiento de hallazgos
+
+- QA-03: atendido mediante la ejecución funcional completa de C30.
+- QA-04: atendido mediante la utilización de la validación concreta del resumen en C20.
+- QA-05: atendido mediante la actualización de criterios y la diferenciación de resultados históricos.
+- QA-11: revisado y justificado mediante la conservación de verificaciones semánticamente diferentes.
+
+Las observaciones de documentación general y componentes de otros integrantes quedan pendientes de coordinación con sus responsables.
+
+La revisión del Pull Request y la integración en main permanecen pendientes.
